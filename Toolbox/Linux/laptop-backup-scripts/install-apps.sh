@@ -69,6 +69,16 @@ log "Flameshot config + save dir"
 mkdir -p "$HOME/.config/flameshot" "$HOME/Dropbox/Flameshot"
 [ -f "$BACKUP/Config Files/flameshot.ini" ] && cp "$BACKUP/Config Files/flameshot.ini" "$HOME/.config/flameshot/"
 
+# FSearch: instant file and folder name search, Super+F (the shortcut comes back with the
+# dconf restore). Read-only home and /var/www/html, no network. The config is copied, not
+# linked: home is read-only inside the sandbox, and FSearch rewrites its own file.
+log "FSearch (flatpak, sandbox limits, index config)"
+FS=io.github.cboxdoerfer.FSearch
+flatpak info "$FS" >/dev/null 2>&1 || sudo flatpak install -y flathub "$FS" || echo "  FAILED: $FS"
+flatpak override --user --unshare=network --nofilesystem=host --filesystem=home:ro --filesystem=/var/www/html:ro "$FS"
+mkdir -p "$HOME/.var/app/$FS/config/fsearch"
+[ -f "$HOME/.var/app/$FS/config/fsearch/fsearch.conf" ] || cp "$DOTFILES/.config/fsearch/fsearch.conf" "$HOME/.var/app/$FS/config/fsearch/"
+
 log "Local key files (mode 600)"
 SECRETS="$BACKUP/Config Files/Secrets"
 mkdir -p "$HOME/.config/rescuetime"
