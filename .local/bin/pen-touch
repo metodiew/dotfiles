@@ -1,0 +1,51 @@
+#!/bin/bash
+# Turn the X1 Yoga touchscreen and pen on or off.
+#
+# Why: while they are on, Chrome on X11 sometimes takes the mouse for the pen, so
+# middle click stops closing tabs and right click acts as a left click. Turning
+# them off fixed it at once, without a Chrome restart (11 Nov 2026).
+#
+# They stay off by default: the autostart entry runs "pen-touch off" at login.
+# Super+Shift+P runs "pen-touch toggle" when the pen is needed.
+#
+# Usage: pen-touch [on|off|toggle]   (default: toggle)
+
+DEVICES=(
+	"Wacom HID 527E Finger touch"
+	"Wacom HID 527E Pen stylus"
+	"Wacom HID 527E Pen eraser"
+)
+
+is_enabled() {
+	xinput list-props "${DEVICES[1]}" 2>/dev/null | grep -q "Device Enabled ([0-9]*):[[:space:]]*1"
+}
+
+mode="${1:-toggle}"
+notify=0
+if [ "$mode" = "toggle" ]; then
+	notify=1
+	if is_enabled; then
+		mode="off"
+	else
+		mode="on"
+	fi
+fi
+
+case "$mode" in
+	on) action="enable" ;;
+	off) action="disable" ;;
+	*)
+		echo "Usage: pen-touch [on|off|toggle]" >&2
+		exit 1
+		;;
+esac
+
+for device in "${DEVICES[@]}"; do
+	xinput "$action" "$device" 2>/dev/null
+done
+
+message="Touchscreen and pen: $mode"
+[ -t 1 ] && echo "$message"
+if [ "$notify" = "1" ] && command -v notify-send >/dev/null; then
+	notify-send -i input-tablet "$message" "Super+Shift+P switches them back."
+fi

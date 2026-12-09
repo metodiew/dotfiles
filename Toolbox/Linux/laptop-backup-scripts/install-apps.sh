@@ -193,6 +193,13 @@ mkdir -p "$HOME/.local/bin" "$HOME/.config/autostart"
 ln -sfn "$DOTFILES/.local/bin/claude-wmclass" "$HOME/.local/bin/claude-wmclass"
 cp "$DOTFILES/.config/autostart/claude-wmclass.desktop" "$HOME/.config/autostart/"
 
+# Chrome on X11 sometimes takes the mouse for the Yoga's pen while touch and pen are on:
+# middle click stops closing tabs, right click acts as left. Keep them off at login;
+# Super+Shift+P toggles them (the shortcut comes back with the dconf restore).
+log "Touchscreen and pen off at login (script + autostart)"
+ln -sfn "$DOTFILES/.local/bin/pen-touch" "$HOME/.local/bin/pen-touch"
+cp "$DOTFILES/.config/autostart/pen-touch-off.desktop" "$HOME/.config/autostart/"
+
 log "Panel pin remap (apt->flatpak app IDs changed)"
 PINJSON="$HOME/.config/cinnamon/spices/grouped-window-list@cinnamon.org/2.json"
 if [ -f "$PINJSON" ] && flatpak info com.slack.Slack >/dev/null 2>&1; then

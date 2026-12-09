@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Touchscreen and pen off (Chrome mouse fix)
+Exec=/home/metodiew/.local/bin/pen-touch off
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=10
