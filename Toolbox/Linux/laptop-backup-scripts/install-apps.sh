@@ -198,6 +198,7 @@ cp "$DOTFILES/.config/autostart/claude-wmclass.desktop" "$HOME/.config/autostart
 # Super+Shift+P toggles them (the shortcut comes back with the dconf restore).
 log "Touchscreen and pen off at login (script + autostart)"
 ln -sfn "$DOTFILES/.local/bin/pen-touch" "$HOME/.local/bin/pen-touch"
+ln -sfn "$DOTFILES/.local/bin/conky-health" "$HOME/.local/bin/conky-health"
 cp "$DOTFILES/.config/autostart/pen-touch-off.desktop" "$HOME/.config/autostart/"
 
 log "Panel pin remap (apt->flatpak app IDs changed)"

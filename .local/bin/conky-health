@@ -1,0 +1,27 @@
+#!/bin/sh
+# Runs the health conky and restarts it whenever the monitor layout changes
+# (dock, undock, lid). Without the restart conky keeps the position it had on
+# the old layout, ends up off-screen or in the wrong corner, or crashes on the
+# X error. The outer loop also restarts it after a crash.
+
+CONF="$HOME/.config/conky/health.conf"
+
+layout() {
+	xrandr --listmonitors 2>/dev/null
+}
+
+while true; do
+	conky -c "$CONF" &
+	pid=$!
+	last=$(layout)
+	while kill -0 "$pid" 2>/dev/null; do
+		sleep 5
+		if [ "$(layout)" != "$last" ]; then
+			sleep 3 # let the new layout settle before conky reads it
+			kill "$pid" 2>/dev/null
+			break
+		fi
+	done
+	wait "$pid" 2>/dev/null
+	sleep 2
+done
