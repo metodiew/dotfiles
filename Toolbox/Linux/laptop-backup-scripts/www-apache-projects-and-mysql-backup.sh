@@ -27,6 +27,7 @@ failed_project_db_backups=0
 failed_separate_db_backups=0
 
 declare -a project_backed_up_dbs=()
+declare -a failed_project_archives=()
 
 for dir in `find . -maxdepth 1 -mindepth 1 -type d | sort`;
 	do
@@ -36,7 +37,14 @@ for dir in `find . -maxdepth 1 -mindepth 1 -type d | sort`;
 		echo 'Starting with ' $dir'-'$NOW '.zip archive.';
 		sleep 2;
 
-		zip -r ${dir}-$NOW.zip ${dir} -x '*/node_modules/*';
+		# -y stores symlinks as links. Following them walks node_modules in circles and zip runs out of memory.
+		zip -r -y ${dir}-$NOW.zip ${dir} -x '*/node_modules/*';
+		zip_status=$?
+
+		if [ "$zip_status" -ne 0 ] || [ ! -s "${dir}-$NOW.zip" ]; then
+			echo "Failed to archive project: $dir (zip exit code $zip_status)"
+			failed_project_archives+=("$dir (zip exit code $zip_status)")
+		fi
 
 		# Fix the permissions
 		sudo chown metodiew:metodiew ${dir}-$NOW.zip
@@ -120,6 +128,13 @@ echo "Project DB backups created: $project_db_backups";
 echo "Separate DB backups created: $separate_db_backups";
 echo "Failed project DB backups: $failed_project_db_backups";
 echo "Failed separate DB backups: $failed_separate_db_backups";
-notify-send "Apache projects + MySQL backup is ready";
+echo "Failed project archives: ${#failed_project_archives[@]}";
+
+if [ "${#failed_project_archives[@]}" -gt 0 ]; then
+	printf '  - %s\n' "${failed_project_archives[@]}";
+	notify-send -u critical "Apache projects backup: ${#failed_project_archives[@]} project archive(s) failed";
+else
+	notify-send "Apache projects + MySQL backup is ready";
+fi
 
 sleep 2;
